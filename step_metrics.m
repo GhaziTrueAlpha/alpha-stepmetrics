@@ -1,5 +1,5 @@
 function m = step_metrics(t, y, opts)
-%STEP_METRICS Extract baseline, final-value and amplitude from a step response.
+%STEP_METRICS Extract timing metrics from a sampled step response.
 if nargin < 3 || isempty(opts), opts = struct(); end
 if ~isfield(opts, 'plateau'), opts.plateau = 0.10; end
 t = double(t(:)); y = double(y(:)); n = numel(t);
@@ -14,5 +14,23 @@ amp = yf - y0;
 if abs(amp) <= 1e-12 * max(1, max(abs(y)))
   error('step_metrics:flat', 'response amplitude is zero');
 end
+s = (y - y0) / amp;
 m = struct('n', n, 'y0', y0, 'yf', yf, 'amp', amp);
+m.t10 = first_crossing(t, s, 0.10);
+m.t50 = first_crossing(t, s, 0.50);
+m.t90 = first_crossing(t, s, 0.90);
+m.rise_time = m.t90 - m.t10;
+m.delay_time = m.t50 - t(1);
+end
+
+function tc = first_crossing(t, s, level)
+idx = find(s >= level, 1, 'first');
+if isempty(idx), tc = NaN; return; end
+if idx == 1, tc = t(1); return; end
+a = s(idx - 1); b = s(idx);
+if b == a
+  tc = t(idx);
+else
+  tc = t(idx - 1) + (level - a) * (t(idx) - t(idx - 1)) / (b - a);
+end
 end
