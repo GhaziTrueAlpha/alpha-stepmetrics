@@ -1,5 +1,5 @@
 function m = step_metrics(t, y, opts)
-%STEP_METRICS Extract timing metrics from a sampled step response.
+%STEP_METRICS Extract timing, overshoot and shape metrics from a step response.
 if nargin < 3 || isempty(opts), opts = struct(); end
 if ~isfield(opts, 'plateau'), opts.plateau = 0.10; end
 t = double(t(:)); y = double(y(:)); n = numel(t);
@@ -15,12 +15,18 @@ if abs(amp) <= 1e-12 * max(1, max(abs(y)))
   error('step_metrics:flat', 'response amplitude is zero');
 end
 s = (y - y0) / amp;
-m = struct('n', n, 'y0', y0, 'yf', yf, 'amp', amp);
+dev = (y - yf) / amp;
+m = struct('n', n, 'y0', y0, 'yf', yf, 'amp', amp, 'peak', max(y));
 m.t10 = first_crossing(t, s, 0.10);
 m.t50 = first_crossing(t, s, 0.50);
 m.t90 = first_crossing(t, s, 0.90);
 m.rise_time = m.t90 - m.t10;
 m.delay_time = m.t50 - t(1);
+[m.peak_dev, ipk] = max(dev);
+m.peak_dev = max(0, m.peak_dev);
+m.overshoot_pct = 100 * m.peak_dev;
+m.peak_time = t(ipk);
+m.monotonic = all(diff(y) .* sign(amp) >= -1e-12);
 end
 
 function tc = first_crossing(t, s, level)
