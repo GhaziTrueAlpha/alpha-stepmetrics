@@ -1,5 +1,5 @@
 function m = step_metrics(t, y, opts)
-%STEP_METRICS Extract timing, overshoot and shape metrics from a step response.
+%STEP_METRICS Extract timing, overshoot, settling and ripple metrics.
 if nargin < 3 || isempty(opts), opts = struct(); end
 if ~isfield(opts, 'plateau'), opts.plateau = 0.10; end
 t = double(t(:)); y = double(y(:)); n = numel(t);
@@ -26,6 +26,17 @@ m.delay_time = m.t50 - t(1);
 m.peak_dev = max(0, m.peak_dev);
 m.overshoot_pct = 100 * m.peak_dev;
 m.peak_time = t(ipk);
+outside = find(abs(dev) > 0.02);
+if isempty(outside)
+  m.settling_time = 0;
+elseif outside(end) == n
+  m.settling_time = NaN;
+else
+  m.settling_time = t(outside(end) + 1) - t(1);
+end
+m.settled = isfinite(m.settling_time);
+tail = dev(end - nPlateau + 1:end);
+m.steady_ripple_pct = 100 * (max(tail) - min(tail));
 m.monotonic = all(diff(y) .* sign(amp) >= -1e-12);
 end
 
