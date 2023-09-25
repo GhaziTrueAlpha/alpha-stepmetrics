@@ -6,3 +6,6 @@
 ## v0.5.0 — 2021-07-27
 - outline add CSV-driven stepmetrics command with summary lines implementation notes in DEVLOG
 
+## v0.9.0 — 2023-09-25
+- expand bound the plateau window and validate band options implementation notes in DEVLOG
+

@@ -4,14 +4,15 @@
 
 **Stack:** MATLAB
 
-**Status:** v0.5.0 development checkpoint (2021-07-27)
+**Status:** v0.9.0 development checkpoint (2023-09-25)
 
 ## Recent checkpoints
-- v0.1.0 (2019-12-26): bootstrap step-response validation with final-plateau amplitude
-- v0.2.0 (2020-01-15): add interpolated threshold crossings for rise and delay times
-- v0.3.0 (2021-07-12): add direction-aware overshoot peak time and monotonicity
 - v0.4.0 (2021-07-15): document add CSV-driven stepmetrics command with summary lines implementation notes in DEVLOG
 - v0.5.0 (2021-07-27): outline add CSV-driven stepmetrics command with summary lines implementation notes in DEVLOG
+- v0.6.0 (2022-07-17): add CSV-driven stepmetrics command with summary lines
+- v0.7.0 (2023-01-02): add underdamped servo sample capture for the CLI
+- v0.8.0 (2023-09-21): add settling-time band detection and steady-state ripple
+- v0.9.0 (2023-09-25): expand bound the plateau window and validate band options implementation notes in DEVLOG
 
 ## Next milestone
-- v0.6.0: add CSV-driven stepmetrics command with summary lines
+- v0.11.0: bound the plateau window and validate band options
