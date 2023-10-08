@@ -9,3 +9,6 @@
 ## v0.9.0 — 2023-09-25
 - expand bound the plateau window and validate band options implementation notes in DEVLOG
 
+## v0.10.0 — 2023-10-08
+- record bound the plateau window and validate band options implementation notes in DEVLOG
+
