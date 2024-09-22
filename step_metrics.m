@@ -2,12 +2,15 @@ function m = step_metrics(t, y, opts)
 %STEP_METRICS Extract timing, overshoot, settling and ripple metrics.
 if nargin < 3 || isempty(opts), opts = struct(); end
 if ~isfield(opts, 'plateau'), opts.plateau = 0.10; end
+if ~isfield(opts, 'tol'), opts.tol = 0.02; end
+if opts.plateau <= 0 || opts.plateau >= 0.5, error('step_metrics:opts', 'plateau must be in (0, 0.5)'); end
+if opts.tol <= 0 || opts.tol >= 1, error('step_metrics:opts', 'tol must be in (0, 1)'); end
 t = double(t(:)); y = double(y(:)); n = numel(t);
 if n ~= numel(y), error('step_metrics:size', 't and y must have equal length'); end
 if n < 6, error('step_metrics:short', 'need at least 6 samples'); end
 if any(~isfinite(t)) || any(~isfinite(y)), error('step_metrics:nonfinite', 't and y must be finite'); end
 if any(diff(t) <= 0), error('step_metrics:time', 't must be strictly increasing'); end
-nPlateau = max(2, round(opts.plateau * n));
+nPlateau = min(floor((n - 1) / 2), max(2, round(opts.plateau * n)));
 y0 = y(1);
 yf = median(y(end - nPlateau + 1:end));
 amp = yf - y0;
@@ -26,7 +29,7 @@ m.delay_time = m.t50 - t(1);
 m.peak_dev = max(0, m.peak_dev);
 m.overshoot_pct = 100 * m.peak_dev;
 m.peak_time = t(ipk);
-outside = find(abs(dev) > 0.02);
+outside = find(abs(dev) > opts.tol);
 if isempty(outside)
   m.settling_time = 0;
 elseif outside(end) == n
