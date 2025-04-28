@@ -12,3 +12,6 @@
 ## v0.10.0 — 2023-10-08
 - record bound the plateau window and validate band options implementation notes in DEVLOG
 
+## v0.13.0 — 2025-04-28
+- summarize interpolate settling exits and harden metric extraction logic implementation notes in DEVLOG
+
