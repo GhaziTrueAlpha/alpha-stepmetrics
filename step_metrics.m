@@ -1,15 +1,36 @@
 function m = step_metrics(t, y, opts)
-%STEP_METRICS Extract timing, overshoot, settling and ripple metrics.
-if nargin < 3 || isempty(opts), opts = struct(); end
-if ~isfield(opts, 'plateau'), opts.plateau = 0.10; end
+%STEP_METRICS Extract step-response metrics from time-response samples.
+%   m = STEP_METRICS(t, y) uses a 2% settling band and a 10% final plateau.
+%   m = STEP_METRICS(t, y, opts) accepts struct fields tol and plateau.
+if nargin < 3 || isempty(opts)
+  opts = struct();
+end
+if ~isstruct(opts) || ~isscalar(opts)
+  error('step_metrics:opts', 'opts must be a scalar struct');
+end
 if ~isfield(opts, 'tol'), opts.tol = 0.02; end
-if opts.plateau <= 0 || opts.plateau >= 0.5, error('step_metrics:opts', 'plateau must be in (0, 0.5)'); end
-if opts.tol <= 0 || opts.tol >= 1, error('step_metrics:opts', 'tol must be in (0, 1)'); end
-t = double(t(:)); y = double(y(:)); n = numel(t);
-if n ~= numel(y), error('step_metrics:size', 't and y must have equal length'); end
-if n < 6, error('step_metrics:short', 'need at least 6 samples'); end
-if any(~isfinite(t)) || any(~isfinite(y)), error('step_metrics:nonfinite', 't and y must be finite'); end
-if any(diff(t) <= 0), error('step_metrics:time', 't must be strictly increasing'); end
+if ~isfield(opts, 'plateau'), opts.plateau = 0.10; end
+if ~isnumeric(opts.tol) || ~isscalar(opts.tol) || ~isfinite(opts.tol) || opts.tol <= 0 || opts.tol >= 1
+  error('step_metrics:opts', 'tol must be a scalar in (0, 1)');
+end
+if ~isnumeric(opts.plateau) || ~isscalar(opts.plateau) || ~isfinite(opts.plateau) || opts.plateau <= 0 || opts.plateau >= 0.5
+  error('step_metrics:opts', 'plateau must be a scalar in (0, 0.5)');
+end
+t = double(t(:));
+y = double(y(:));
+n = numel(t);
+if n ~= numel(y)
+  error('step_metrics:size', 't and y must have equal length');
+end
+if n < 6
+  error('step_metrics:short', 'need at least 6 samples');
+end
+if any(~isfinite(t)) || any(~isfinite(y))
+  error('step_metrics:nonfinite', 't and y must be finite');
+end
+if any(diff(t) <= 0)
+  error('step_metrics:time', 't must be strictly increasing');
+end
 nPlateau = min(floor((n - 1) / 2), max(2, round(opts.plateau * n)));
 y0 = y(1);
 yf = median(y(end - nPlateau + 1:end));
@@ -19,7 +40,12 @@ if abs(amp) <= 1e-12 * max(1, max(abs(y)))
 end
 s = (y - y0) / amp;
 dev = (y - yf) / amp;
-m = struct('n', n, 'y0', y0, 'yf', yf, 'amp', amp, 'peak', max(y));
+m = struct();
+m.n = n;
+m.y0 = y0;
+m.yf = yf;
+m.amp = amp;
+m.peak = max(y);
 m.t10 = first_crossing(t, s, 0.10);
 m.t50 = first_crossing(t, s, 0.50);
 m.t90 = first_crossing(t, s, 0.90);
@@ -35,7 +61,8 @@ if isempty(outside)
 elseif outside(end) == n
   m.settling_time = NaN;
 else
-  m.settling_time = t(outside(end) + 1) - t(1);
+  k = outside(end);
+  m.settling_time = crossing_time(t(k), t(k + 1), abs(dev(k)), abs(dev(k + 1)), opts.tol) - t(1);
 end
 m.settled = isfinite(m.settling_time);
 tail = dev(end - nPlateau + 1:end);
@@ -45,12 +72,27 @@ end
 
 function tc = first_crossing(t, s, level)
 idx = find(s >= level, 1, 'first');
-if isempty(idx), tc = NaN; return; end
-if idx == 1, tc = t(1); return; end
-a = s(idx - 1); b = s(idx);
+if isempty(idx)
+  tc = NaN;
+  return;
+end
+if idx == 1
+  tc = t(1);
+  return;
+end
+a = s(idx - 1);
+b = s(idx);
 if b == a
   tc = t(idx);
 else
   tc = t(idx - 1) + (level - a) * (t(idx) - t(idx - 1)) / (b - a);
+end
+end
+
+function tc = crossing_time(t1, t2, v1, v2, level)
+if v2 == v1
+  tc = t2;
+else
+  tc = t1 + (level - v1) * (t2 - t1) / (v2 - v1);
 end
 end
