@@ -15,3 +15,6 @@
 ## v0.13.0 — 2025-04-28
 - summarize interpolate settling exits and harden metric extraction logic implementation notes in DEVLOG
 
+## v0.15.0 — 2026-09-16
+- polish add synthetic first-order and underdamped regression checks implementation notes in DEVLOG
+
