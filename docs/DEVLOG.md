@@ -18,3 +18,6 @@
 ## v0.15.0 — 2026-09-16
 - polish add synthetic first-order and underdamped regression checks implementation notes in DEVLOG
 
+## v0.17.0 — 2026-10-22
+- outline harden option validation duplicate-time rejection and edge tests implementation notes in DEVLOG
+
