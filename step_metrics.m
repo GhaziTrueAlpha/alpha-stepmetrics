@@ -1,15 +1,23 @@
 function m = step_metrics(t, y, opts)
 %STEP_METRICS Extract step-response metrics from time-response samples.
 %   m = STEP_METRICS(t, y) uses a 2% settling band and a 10% final plateau.
-%   m = STEP_METRICS(t, y, opts) accepts struct fields tol and plateau.
+%   m = STEP_METRICS(t, y, opts) accepts struct fields tol, plateau, minPoints.
 if nargin < 3 || isempty(opts)
   opts = struct();
 end
 if ~isstruct(opts) || ~isscalar(opts)
   error('step_metrics:opts', 'opts must be a scalar struct');
 end
-if ~isfield(opts, 'tol'), opts.tol = 0.02; end
-if ~isfield(opts, 'plateau'), opts.plateau = 0.10; end
+defaults = struct('tol', 0.02, 'plateau', 0.10, 'minPoints', 6);
+fn = fieldnames(defaults);
+for i = 1:numel(fn)
+  if ~isfield(opts, fn{i})
+    opts.(fn{i}) = defaults.(fn{i});
+  end
+end
+if ~isnumeric(opts.minPoints) || ~isscalar(opts.minPoints) || ~isfinite(opts.minPoints) || opts.minPoints < 4 || opts.minPoints ~= floor(opts.minPoints)
+  error('step_metrics:opts', 'minPoints must be an integer >= 4');
+end
 if ~isnumeric(opts.tol) || ~isscalar(opts.tol) || ~isfinite(opts.tol) || opts.tol <= 0 || opts.tol >= 1
   error('step_metrics:opts', 'tol must be a scalar in (0, 1)');
 end
@@ -22,8 +30,8 @@ n = numel(t);
 if n ~= numel(y)
   error('step_metrics:size', 't and y must have equal length');
 end
-if n < 6
-  error('step_metrics:short', 'need at least 6 samples');
+if n < opts.minPoints
+  error('step_metrics:short', 'need at least %d samples', opts.minPoints);
 end
 if any(~isfinite(t)) || any(~isfinite(y))
   error('step_metrics:nonfinite', 't and y must be finite');

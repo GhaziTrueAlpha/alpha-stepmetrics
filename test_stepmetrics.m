@@ -1,5 +1,5 @@
 function test_stepmetrics()
-%TEST_STEPMETRICS Self-checks for StepScope metric extraction.
+%TEST_STEPMETRICS Self-checks and edge cases for StepScope.
 here = fileparts(mfilename('fullpath'));
 addpath(here);
 checks = 0;
@@ -32,9 +32,36 @@ assert(abs(u.peak_time - expected_peak) < 0.02, 'underdamped peak time');
 assert(~u.monotonic && u.settled, 'underdamped flags');
 checks = checks + 1;
 
+m5 = step_metrics(t, y, struct('tol', 0.05, 'plateau', 0.2));
+assert(m5.settling_time < m.settling_time, 'wider tolerance settles earlier');
+ramp = linspace(0, 1, 101)'; trunc = step_metrics(ramp, ramp.^2);
+assert(~trunc.settled && isnan(trunc.settling_time), 'unsettled capture reports NaN');
+checks = checks + 1;
+
+expect_error(@() step_metrics([0; 1; 1; 2; 3; 4], [0; 0; 1; 2; 3; 4]), 'step_metrics:time');
+expect_error(@() step_metrics([0; 1; 2; 3; 4; NaN], [0; 0; 1; 2; 3; 4]), 'step_metrics:nonfinite');
+expect_error(@() step_metrics(linspace(0, 1, 5)', linspace(0, 1, 5)'), 'step_metrics:short');
+expect_error(@() step_metrics(linspace(0, 1, 10)', zeros(10, 1)), 'step_metrics:flat');
+expect_error(@() step_metrics(t, y, struct('tol', 1)), 'step_metrics:opts');
+expect_error(@() step_metrics(t, y, struct('plateau', 0.6)), 'step_metrics:opts');
+expect_error(@() step_metrics(t, y, struct('minPoints', 3)), 'step_metrics:opts');
+expect_error(@() step_metrics(t, y, struct('minPoints', 5.5)), 'step_metrics:opts');
+expect_error(@() step_metrics(t, y, 5), 'step_metrics:opts');
+expect_error(@() step_metrics(t(1:end-1), y), 'step_metrics:size');
+checks = checks + 1;
+
 out = evalc('ms = stepmetrics(fullfile(here, ''sample'', ''step_sample.csv''));');
 assert(~isempty(strfind(out, 'Overshoot (%)')), 'scorecard heading printed');
 assert(isfinite(ms.rise_time) && ms.overshoot_pct > 5, 'sample capture metrics');
-checks = checks + 1;
 fprintf('ok - %d checks\n', checks);
+end
+
+function expect_error(fn, id)
+try
+  fn();
+catch err
+  assert(strcmp(err.identifier, id), 'expected %s got %s', id, err.identifier);
+  return;
+end
+error('test_stepmetrics:noerror', 'expected error %s', id);
 end
