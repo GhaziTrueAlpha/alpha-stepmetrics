@@ -1,5 +1,5 @@
 function test_stepmetrics()
-%TEST_STEPMETRICS Self-checks and edge cases for StepScope.
+%TEST_STEPMETRICS Self-checks, edge cases and CLI checks for StepScope.
 here = fileparts(mfilename('fullpath'));
 addpath(here);
 checks = 0;
@@ -48,11 +48,17 @@ expect_error(@() step_metrics(t, y, struct('minPoints', 3)), 'step_metrics:opts'
 expect_error(@() step_metrics(t, y, struct('minPoints', 5.5)), 'step_metrics:opts');
 expect_error(@() step_metrics(t, y, 5), 'step_metrics:opts');
 expect_error(@() step_metrics(t(1:end-1), y), 'step_metrics:size');
+expect_error(@() stepmetrics(fullfile(here, 'does_not_exist.csv')), 'stepmetrics:file');
 checks = checks + 1;
 
+lines = format_step_report(m);
+assert(numel(lines) == 11, 'scorecard has eleven rows');
 out = evalc('ms = stepmetrics(fullfile(here, ''sample'', ''step_sample.csv''));');
 assert(~isempty(strfind(out, 'Overshoot (%)')), 'scorecard heading printed');
 assert(isfinite(ms.rise_time) && ms.overshoot_pct > 5, 'sample capture metrics');
+custom = evalc('mc = stepmetrics(fullfile(here, ''sample'', ''step_sample.csv''), struct(''tol'', 0.05));');
+assert(~isempty(strfind(custom, 'Settled')) && mc.settling_time < ms.settling_time, 'custom tolerance forwarded by CLI');
+checks = checks + 1;
 fprintf('ok - %d checks\n', checks);
 end
 

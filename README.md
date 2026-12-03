@@ -1,18 +1,36 @@
 # StepScope: Servo Step-Response Metrics in MATLAB/Octave
 
-> Controls engineers waste time eyeballing plots or rewriting rise-time and settling-time scripts for every servo test capture. StepScope reads a time-response CSV and reports interpolated rise, delay, overshoot, peak, settling, ripple, and monotonicity using base MATLAB or Octave.
+Controls engineers waste time eyeballing plots or rewriting rise-time and settling-time scripts for every servo test capture. StepScope reads a time-response CSV and reports interpolated rise, delay, overshoot, peak, settling, ripple, and monotonicity using base MATLAB or Octave.
 
-**Stack:** MATLAB
+**Stack:** MATLAB  
+**Edition:** Public  
+**Maintainer:** Alpha Insiders
 
-**Status:** v0.17.0 development checkpoint (2026-10-22)
+## Features
+- Interpolated 10-50-90 percent crossing times on uneven grids
+- Median final-plateau estimate with bounded plateau window
+- Direction-aware overshoot, peak time, settling band, and steady ripple
+- Formatted text scorecard plus synthetic regression tests
 
-## Recent checkpoints
-- v0.12.0 (2025-04-25): add fixed-width scorecard formatter and wire it into stepmetrics
-- v0.13.0 (2025-04-28): summarize interpolate settling exits and harden metric extraction logic implementation notes in DEVLOG
-- v0.14.0 (2026-09-05): interpolate settling exits and harden metric extraction logic
-- v0.15.0 (2026-09-16): polish add synthetic first-order and underdamped regression checks implementation notes in DEVLOG
-- v0.16.0 (2026-10-14): add synthetic first-order and underdamped regression checks
-- v0.17.0 (2026-10-22): outline harden option validation duplicate-time rejection and edge tests implementation notes in DEVLOG
+## Quick start
+```bash
+stepmetrics('sample/step_sample.csv');   or   stepmetrics('run.csv', struct('tol', 0.05));   then test_stepmetrics
+```
 
-## Next milestone
-- v0.18.0: harden option validation duplicate-time rejection and edge tests
+## Project layout
+- `CHANGELOG.md`
+- `LICENSE`
+- `README.md`
+- `VERSION`
+- `docs/DEVLOG.md`
+- `format_step_report.m`
+- `sample/step_sample.csv`
+- `step_metrics.m`
+- `stepmetrics.m`
+- `test_stepmetrics.m`
+
+## Versioning
+This repository follows a versioned commit timeline: each commit in the history records a concrete milestone, starting from 0.1.0 up to v1.0.0. See `CHANGELOG.md` for the full release timeline.
+
+## License
+MIT © 2026 Alpha Insiders
